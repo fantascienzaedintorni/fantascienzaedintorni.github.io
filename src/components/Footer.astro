@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../utils/urls';
+import { telegramUrl } from '../../site.config.mjs';
 const year = new Date().getFullYear();
 ---
 
@@ -15,6 +16,7 @@ const year = new Date().getFullYear();
       <a href={withBase('manifesto/')}>Manifesto</a>
       <a href={withBase('risorse/')}>Risorse</a>
       <a href={withBase('rss.xml')}>RSS</a>
+      <a href={telegramUrl} rel="noreferrer">Telegram <span aria-hidden="true">↗</span></a>
     </nav>
     <p class="footer-meta">© {year} Fantascienza e dintorni<br />Contenuti versionati e pubblicati staticamente.</p>
   </div>

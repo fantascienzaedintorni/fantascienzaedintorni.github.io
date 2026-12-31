@@ -1,6 +1,6 @@
 import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { basePath, siteName, siteUrl } from '../site.config.mjs';
+import { basePath, siteName, siteUrl, telegramUrl } from '../site.config.mjs';
 
 const projectRoot = resolve(import.meta.dirname, '..');
 const outputRoot = join(projectRoot, 'dist');
@@ -18,6 +18,7 @@ const requiredFiles = [
   'anteprime/riservata/index.html',
   'anteprime/riservata/profilo.json',
   'community/index.html',
+  'images/community.webp',
   'manifesto/index.html',
   'risorse/index.html',
   'rss.xml',
@@ -64,10 +65,16 @@ if ([rss, sitemaps].some((xml) => xml.includes(previewPath))) {
   errors.push('Le anteprime devono restare fuori da RSS e sitemap.');
 }
 const directory = readOutput('autori/index.html');
-const profileLinks = new Set([...directory.matchAll(/href="([^"]*\/autori\/[^/"?#]+\/)"/g)].map((match) => match[1]));
-if (!directory.includes('<h1>Redazione</h1>') || profileLinks.size !== 2 ||
-    !['ada-vesper', 'giordano-sognatore'].every((slug) => profileLinks.has(`${basePrefix}/autori/${slug}/`))) {
-  errors.push('La redazione deve elencare esclusivamente Ada Vesper e Giordano Sognatore.');
+const authorCards = (html) => [...html.matchAll(/<article\b[^>]*\bclass="author-card"[^>]*>[\s\S]*?<\/article>/g)]
+  .map((match) => match[0]);
+const directoryCards = authorCards(directory);
+const profileLink = (card) => card.match(/<h[23]>\s*<a href="([^"]+)"/)?.[1];
+const directoryProfiles = directoryCards.map(profileLink);
+if (!directory.includes('<h1>Redazione</h1>') ||
+    new Set(directoryProfiles).size !== directoryProfiles.length ||
+    directoryProfiles.some((link) => !link?.startsWith(`${basePrefix}/autori/`) || link === `${basePrefix}/autori/`) ||
+    !['ada-vesper', 'giordano-sognatore'].every((slug) => directoryProfiles.includes(`${basePrefix}/autori/${slug}/`))) {
+  errors.push('La redazione deve elencare entrambi i cofondatori e solo schede di profili ufficiali, senza duplicati.');
 }
 
 const lockedPreview = readOutput('anteprime/riservata/index.html');
@@ -114,6 +121,12 @@ if (!sitemaps.includes(`<loc>${manifestoUrl}</loc>`) || rss.includes(manifestoPa
 }
 
 const home = readOutput('index.html');
+const homeEditorial = home.match(/<section\b[^>]*\baria-labelledby="voices-title"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+const homeCards = authorCards(homeEditorial);
+if (homeCards.length !== directoryCards.length || homeCards.some((card, index) =>
+  !card.includes('<h3>') || card.replace(/<(\/?)h3>/g, '<$1h2>') !== directoryCards[index])) {
+  errors.push('Homepage: La redazione deve mostrare le stesse schede ufficiali di /autori/, nello stesso ordine.');
+}
 const community = readOutput('community/index.html');
 const header = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? '';
 const footer = home.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? '';
@@ -124,6 +137,11 @@ if (!manifestoButton.includes(`href="${manifestoPath}"`) ||
     !footer.includes(`href="${manifestoPath}">Manifesto</a>`) ||
     !communityButton.includes(`href="${manifestoPath}"`)) {
   errors.push('Il manifesto deve essere collegato dal pulsante «Manifesto», dal footer e da un link separato nella pagina Community.');
+}
+const telegramHref = `href="${telegramUrl}"`;
+if (!communityMain.includes(telegramHref) || !communityMain.includes('Unisciti alla community su Telegram') ||
+    !home.match(/<main[^>]*>[\s\S]*?<\/main>/)?.[0].includes(telegramHref)) {
+  errors.push('Invito al gruppo Telegram ufficiale mancante in homepage o Community.');
 }
 const obsoleteProjectUrl = /https?:\/\/giordanosognatore\.github\.io\/fantascienzaedintorni(?=[/\s<"?#]|$)|(?:href|src)=["']\/fantascienzaedintorni\//i;
 if (obsoleteProjectUrl.test(sitemaps) || obsoleteProjectUrl.test(rss)) {
@@ -173,12 +191,15 @@ for (const htmlFile of htmlFiles) {
   }
   const isPreview = htmlFile.startsWith('anteprime/');
   if (isPreview) {
+    if (html.includes(telegramHref)) errors.push(`${htmlFile}: link Telegram inatteso nell’anteprima.`);
     if (!html.includes('<meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">') ||
         !html.includes('<meta name="referrer" content="no-referrer">') ||
         /rel="canonical"|property="og:|class="primary-nav"|type="application\/rss\+xml"/.test(html)) {
       errors.push(`${htmlFile}: direttive o metadati di anteprima non corretti.`);
     }
   } else {
+    const pageFooter = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? '';
+    if (!pageFooter.includes(telegramHref)) errors.push(`${htmlFile}: link Telegram mancante nel footer.`);
     if (!html.includes(canonicalPrefix)) {
       errors.push(`${htmlFile}: canonical non coerente con l’URL pubblico.`);
     }
@@ -192,6 +213,9 @@ for (const htmlFile of htmlFiles) {
 
   for (const match of html.matchAll(referencePattern)) {
     const reference = match[1] ?? match[2];
+    if (/^https?:\/\/(?:t\.me|telegram\.me)\//i.test(reference) && reference !== telegramUrl) {
+      errors.push(`${htmlFile}: URL Telegram diverso da quello configurato.`);
+    }
     if (!isPreview && reference.includes(previewPath)) {
       errors.push(`${htmlFile}: riferimento pubblico a un’anteprima.`);
     }

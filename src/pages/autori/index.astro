@@ -1,9 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AuthorCard from '../../components/AuthorCard.astro';
+import { getOfficialAuthors } from '../../utils/content';
 
-const authors = (await getCollection('authors')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'it'));
+const authors = await getOfficialAuthors();
 ---
 
 <BaseLayout

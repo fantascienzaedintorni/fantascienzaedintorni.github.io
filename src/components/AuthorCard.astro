@@ -6,16 +6,18 @@ import { authorUrl } from '../utils/urls';
 
 interface Props {
   author: CollectionEntry<'authors'>;
+  headingLevel?: 2 | 3;
 }
 
-const { author } = Astro.props;
+const { author, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
 ---
 
 <article class="author-card">
   <AuthorAvatar author={author} />
   <div>
     <p class="eyebrow">{authorEditorialLabel(author, 'Autore')}</p>
-    <h2><a href={authorUrl(author.data.slug)}>{author.data.name}</a></h2>
+    <Heading><a href={authorUrl(author.data.slug)}>{author.data.name}</a></Heading>
     <p>{author.data.bio}</p>
     <a class="read-link" href={authorUrl(author.data.slug)}>Vai al profilo <span aria-hidden="true">→</span></a>
   </div>

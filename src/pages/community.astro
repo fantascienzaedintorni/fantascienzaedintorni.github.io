@@ -1,21 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/urls';
+import { telegramHandle, telegramUrl } from '../../site.config.mjs';
 ---
 
 <BaseLayout
   title="Community"
-  description="La community futura di Fantascienza e dintorni: uno spazio indipendente per condividere letture, visioni, giochi e idee sui futuri possibili."
+  description="Unisciti al gruppo Telegram ufficiale di Fantascienza e dintorni per parlare di libri, cinema, serie TV, videogames e scienza."
 >
-  <header class="page-header wrap page-header-wide">
-    <p class="eyebrow">Il cuore futuro del progetto</p>
-    <h1>La community non è il pubblico.<br /><span>È uno spazio da costruire.</span></h1>
-    <p class="page-intro">
-      Fantascienza e dintorni nasce come progetto editoriale indipendente. Accanto al magazine cresceranno occasioni di dialogo curate, inclusive e riconoscibili.
-    </p>
-    <a class="button button-compact community-manifesto-link" href={withBase('manifesto/')}>
-      Leggi il manifesto
-    </a>
+  <header class="page-header wrap page-header-wide community-intro">
+    <div>
+      <p class="eyebrow">Fantascienza e dintorni</p>
+      <h1>La community<br /><span>su Telegram</span></h1>
+      <p class="page-intro">
+        Condividi una lettura, consiglia un film o proponi una domanda alla community.
+        Ci trovi nel gruppo ufficiale <strong>@{telegramHandle}</strong>.
+      </p>
+      <a class="button" href={telegramUrl} rel="noreferrer">
+        Unisciti alla community su Telegram <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <img src={withBase('images/community.webp')} width="640" height="640" alt="Immagine del gruppo Telegram Fantascienza e dintorni" />
   </header>
 
   <section class="wrap section-block" aria-labelledby="principles-title">
@@ -32,26 +37,50 @@ import { withBase } from '../utils/urls';
       <li><span>04</span><div><strong>Indipendenza</strong><p>Il progetto sviluppa una propria identità editoriale e i propri canali ufficiali.</p></div></li>
       <li><span>05</span><div><strong>Memoria</strong><p>Gli approfondimenti più utili trovano nel magazine una forma accessibile e duratura.</p></div></li>
     </ol>
-  </section>
-
-  <section class="community-note">
-    <div class="wrap community-note-grid">
-      <div>
-        <p class="eyebrow">Prossime coordinate</p>
-        <h2>Canali ufficiali in preparazione</h2>
-      </div>
-      <div>
-        <p>
-          Nessun canale esterno è pubblicato finché non è attivo e verificato. Gli aggiornamenti compariranno su questa pagina, senza rimandare a collegamenti provvisori o non controllati.
-        </p>
-        <p class="prototype-label">Community in preparazione</p>
-      </div>
+    <div class="community-manifesto">
+      <p>Scopri i principi che guidano il magazine e la community.</p>
+      <a class="button button-compact button-secondary" href={withBase('manifesto/')}>Leggi il manifesto</a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .community-manifesto-link {
-    margin-block-start: 1.25rem;
+  .community-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 32%);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .community-intro h1 {
+    font-size: clamp(2.5rem, 7vw, 6rem);
+  }
+
+  .community-intro img {
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+  }
+
+  .community-intro .button {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .community-manifesto {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 760px) {
+    .community-intro {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .community-intro img {
+      grid-row: 1;
+      width: 7rem;
+    }
   }
 </style>
