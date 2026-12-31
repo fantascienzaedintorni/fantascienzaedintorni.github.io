@@ -37,8 +37,12 @@ function isCurrent(href: string): boolean {
         ))}
       </ul>
     </nav>
-    <a class="button button-compact" href={withBase('community/')}>
-      Il progetto
+    <a
+      class="button button-compact"
+      href={withBase('manifesto/')}
+      aria-current={isCurrent(withBase('manifesto/')) ? 'page' : undefined}
+    >
+      Manifesto
       <span aria-hidden="true">→</span>
     </a>
   </div>

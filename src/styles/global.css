@@ -808,7 +808,8 @@ select {
   line-height: 0.9;
 }
 
-.page-header > p:last-child {
+.page-header > p:last-child,
+.page-header > .page-intro {
   max-width: 720px;
   margin: 1.8rem 0 0;
   color: var(--muted);
