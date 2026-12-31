@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/urls';
+---
+
+<BaseLayout title="Anteprima riservata" description="Anteprima editoriale protetta da password." preview>
+  <meta slot="head" http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'" />
+  <section class="page-header wrap">
+    <p class="eyebrow">Revisione del profilo</p>
+    <h1>Anteprima riservata</h1>
+    <form class="preview-form" id="preview-form" method="post" data-payload={withBase('anteprime/riservata/profilo.json')}>
+      <label for="preview-password">Password dell’anteprima</label>
+      <input id="preview-password" type="password" required autocomplete="off" spellcheck="false" />
+      <button class="button" type="submit">Apri l’anteprima</button>
+      <p id="preview-status" role="status" aria-live="polite"></p>
+    </form>
+    <noscript>Per aprire l’anteprima serve JavaScript, in locale nel browser.</noscript>
+  </section>
+  <div id="preview-profile" hidden>
+    <header class="author-profile wrap">
+      <span class="author-avatar author-avatar-large" aria-hidden="true"><img id="preview-avatar" alt="" /></span>
+      <div>
+        <p class="eyebrow" id="preview-role"></p>
+        <h2 class="preview-name" id="preview-name"></h2>
+        <p class="author-bio" id="preview-bio"></p>
+        <div class="profile-content prose" id="preview-text"></div>
+      </div>
+    </header>
+  </div>
+</BaseLayout>
+
+<script>
+  import { openPreview } from '../../utils/editorial-preview-crypto.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('#preview-form')!;
+  const input = document.querySelector<HTMLInputElement>('#preview-password')!;
+  const button = form.querySelector<HTMLButtonElement>('button')!;
+  const status = document.querySelector<HTMLElement>('#preview-status')!;
+  const profileView = document.querySelector<HTMLElement>('#preview-profile')!;
+  const portrait = document.querySelector<HTMLImageElement>('#preview-avatar')!;
+  const role = document.querySelector<HTMLElement>('#preview-role')!;
+  const name = document.querySelector<HTMLElement>('#preview-name')!;
+  const bio = document.querySelector<HTMLElement>('#preview-bio')!;
+  const text = document.querySelector<HTMLElement>('#preview-text')!;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = input.value.trim();
+    input.value = '';
+    button.disabled = true;
+    status.textContent = 'Apertura dell’anteprima…';
+
+    try {
+      const response = await fetch(form.dataset.payload!, { credentials: 'omit', redirect: 'error' });
+      if (!response.ok) throw new Error('Anteprima non disponibile.');
+      const profile = await openPreview(await response.json(), password);
+      name.textContent = profile.name;
+      role.textContent = profile.role;
+      bio.textContent = profile.bio;
+      text.replaceChildren(...profile.paragraphs.map((paragraph: string) => {
+        const p = document.createElement('p');
+        p.textContent = paragraph;
+        return p;
+      }));
+      const avatar = URL.createObjectURL(new Blob([profile.avatar], { type: 'image/webp' }));
+      portrait.addEventListener('load', () => URL.revokeObjectURL(avatar), { once: true });
+      portrait.addEventListener('error', () => URL.revokeObjectURL(avatar), { once: true });
+      portrait.src = avatar;
+      status.textContent = 'Anteprima aperta.';
+      profileView.hidden = false;
+      form.remove();
+      name.tabIndex = -1;
+      name.focus();
+    } catch {
+      status.textContent = 'Impossibile aprire l’anteprima. Verifica la password e riprova.';
+      button.disabled = false;
+      input.focus();
+    }
+  });
+</script>

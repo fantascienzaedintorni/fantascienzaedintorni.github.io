@@ -1,5 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import AuthorAvatar from './AuthorAvatar.astro';
+import { authorEditorialLabel } from '../utils/content';
 import { authorUrl } from '../utils/urls';
 
 interface Props {
@@ -7,17 +9,12 @@ interface Props {
 }
 
 const { author } = Astro.props;
-const initials = author.data.name
-  .split(' ')
-  .map((part) => part[0])
-  .join('')
-  .slice(0, 2);
 ---
 
 <article class="author-card">
-  <div class="author-avatar" aria-hidden="true">{initials}</div>
+  <AuthorAvatar author={author} />
   <div>
-    <p class="eyebrow">Autore</p>
+    <p class="eyebrow">{authorEditorialLabel(author, 'Autore')}</p>
     <h2><a href={authorUrl(author.data.slug)}>{author.data.name}</a></h2>
     <p>{author.data.bio}</p>
     <a class="read-link" href={authorUrl(author.data.slug)}>Vai al profilo <span aria-hidden="true">→</span></a>

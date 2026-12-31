@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import EditorialProfile from '../../components/EditorialProfile.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const profiles = await getCollection('editorialPreviews');
+  return profiles.map((profile) => ({
+    params: { slug: profile.data.slug },
+    props: { profile },
+  }));
+}
+
+const { profile } = Astro.props;
+const { Content } = await render(profile);
+const avatars = import.meta.glob<string>('../../assets/anteprime/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?inline',
+});
+const avatarSrc = avatars[`../../assets/anteprime/${profile.data.avatar}`];
+if (!avatarSrc?.startsWith('data:image/webp;')) {
+  throw new Error('L’avatar dell’anteprima deve essere un WebP incorporato.');
+}
+---
+
+<BaseLayout title="Anteprima editoriale" description="Bozza del profilo editoriale." preview>
+  <EditorialProfile profile={profile} avatarSrc={avatarSrc} preview><Content /></EditorialProfile>
+</BaseLayout>

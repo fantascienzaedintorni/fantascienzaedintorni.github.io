@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import AuthorAvatar from './AuthorAvatar.astro';
+import { authorEditorialLabel } from '../utils/content';
+
+interface Props {
+  profile: CollectionEntry<'authors'> | CollectionEntry<'editorialPreviews'>;
+  avatarSrc?: string;
+  preview?: boolean;
+}
+
+const { profile, avatarSrc, preview = false } = Astro.props;
+const { name, bio, website } = profile.data;
+const email = profile.collection === 'authors' ? profile.data.email : undefined;
+---
+
+<header class="author-profile wrap">
+  <AuthorAvatar author={profile} avatarSrc={avatarSrc} size="large" />
+  <div>
+    {preview && <p class="eyebrow">Anteprima editoriale</p>}
+    <p class="eyebrow">{authorEditorialLabel(profile, 'Profilo autore')}</p>
+    <h1>{name}</h1>
+    <p class="author-bio">{bio}</p>
+    <div class="profile-content prose"><slot /></div>
+    <div class="profile-links">
+      {website && <a href={website} target="_blank" rel={preview ? 'nofollow noreferrer' : 'noreferrer'}>Sito web ↗</a>}
+      {email && <a href={`mailto:${email}`}>Scrivi all'autore</a>}
+    </div>
+  </div>
+</header>

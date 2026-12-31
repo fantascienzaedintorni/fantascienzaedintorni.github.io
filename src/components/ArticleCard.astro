@@ -1,7 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import type { BlogEntry } from '../utils/content';
-import { formatDate } from '../utils/content';
+import { authorCredit, formatDate } from '../utils/content';
 import { authorUrl, blogUrl } from '../utils/urls';
 
 interface Props {
@@ -21,7 +21,7 @@ const author = await getEntry(post.data.author);
   <h3><a href={blogUrl(post.id)}>{post.data.title}</a></h3>
   <p>{post.data.description}</p>
   <div class="article-card-footer">
-    {author && <a class="author-link" href={authorUrl(author.data.slug)}>Di {author.data.name}</a>}
+    {author && <a class="author-link" href={authorUrl(author.data.slug)}>Di {authorCredit(author)}</a>}
     <a class="read-link" href={blogUrl(post.id)} aria-label={`Leggi ${post.data.title}`}>
       Leggi <span aria-hidden="true">→</span>
     </a>

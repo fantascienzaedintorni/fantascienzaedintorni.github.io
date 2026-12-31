@@ -1,9 +1,10 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import AuthorAvatar from '../components/AuthorAvatar.astro';
 import CommunityCTA from '../components/CommunityCTA.astro';
 import type { BlogEntry } from '../utils/content';
-import { formatDate } from '../utils/content';
+import { authorCredit, formatDate } from '../utils/content';
 import { authorUrl, categoryId, withBase } from '../utils/urls';
 
 interface Props {
@@ -34,7 +35,7 @@ const coverUrl = post.data.cover ? withBase(post.data.cover) : undefined;
       <h1>{post.data.title}</h1>
       <p class="article-deck">{post.data.description}</p>
       <div class="article-byline">
-        {author && <a href={authorUrl(author.data.slug)}>{author.data.name}</a>}
+        {author && <a href={authorUrl(author.data.slug)}>{authorCredit(author)}</a>}
         <span aria-hidden="true">·</span>
         <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
         {post.data.updatedDate && (
@@ -59,9 +60,9 @@ const coverUrl = post.data.cover ? withBase(post.data.cover) : undefined;
       </div>
       {author && (
         <div class="article-author-note">
-          <span class="author-avatar author-avatar-small" aria-hidden="true">GS</span>
+          <AuthorAvatar author={author} size="small" />
           <div>
-            <strong>{author.data.name}</strong>
+            <strong>{authorCredit(author)}</strong>
             <p>{author.data.bio}</p>
             <a class="read-link" href={authorUrl(author.data.slug)}>Altri contenuti dell'autore <span aria-hidden="true">→</span></a>
           </div>

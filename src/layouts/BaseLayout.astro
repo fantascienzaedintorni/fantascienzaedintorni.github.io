@@ -11,6 +11,7 @@ interface Props {
   image?: string;
   type?: 'website' | 'article' | 'profile';
   noindex?: boolean;
+  preview?: boolean;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   image,
   type = 'website',
   noindex = false,
+  preview = false,
 } = Astro.props;
 const fullTitle = title === siteName ? title : `${title} — ${siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -34,25 +36,30 @@ const socialImage = image ? new URL(image, Astro.site) : undefined;
     <meta name="theme-color" content="#07101d" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
-    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={preview ? 'noindex,nofollow,noimageindex,nosnippet' : noindex ? 'noindex,nofollow' : 'index,follow'} />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
-    <link rel="alternate" type="application/rss+xml" title={siteName} href={withBase('rss.xml')} />
-    <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content="it_IT" />
-    <meta property="og:type" content={type} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    {socialImage && <meta property="og:image" content={socialImage} />}
-    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    {preview ? <meta name="referrer" content="no-referrer" /> : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" type="application/rss+xml" title={siteName} href={withBase('rss.xml')} />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:locale" content="it_IT" />
+        <meta property="og:type" content={type} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        {socialImage && <meta property="og:image" content={socialImage} />}
+        <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+      </>
+    )}
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Salta al contenuto</a>
-    <Header currentPath={Astro.url.pathname} />
+    {!preview && <Header currentPath={Astro.url.pathname} />}
     <main id="contenuto">
       <slot />
     </main>
-    <Footer />
+    {!preview && <Footer />}
   </body>
 </html>

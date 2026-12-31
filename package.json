@@ -9,7 +9,7 @@
     "check": "astro check",
     "build": "astro build",
     "preview": "astro preview",
-    "test:site": "node scripts/check-built-site.mjs"
+    "test:site": "node scripts/check-built-site.mjs && node --test scripts/test-editorial-preview.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",

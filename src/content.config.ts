@@ -30,16 +30,30 @@ const blog = defineCollection({
     }),
 });
 
-const authors = defineCollection({
-  loader: glob({ base: './src/content/authors', pattern: '**/*.{md,mdx}' }),
-  schema: z.object({
+const editorialProfile = z.object({
     name: z.string().min(1),
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     bio: z.string().min(1),
+    role: z.string().trim().min(1).optional(),
+    kind: z.enum(['human', 'ai']).default('human'),
     website: z.url().optional(),
-    avatar: z.string().min(1).optional(),
+    avatar: z.string()
+      .regex(/^\/?(?:[a-z0-9_-]+\/)*[a-z0-9_-][a-z0-9_.-]*\.(?:avif|gif|jpe?g|png|svg|webp)$/i,
+        'Usa il percorso di un’immagine locale in public/')
+      .optional(),
     email: z.email().optional(),
+});
+
+const authors = defineCollection({
+  loader: glob({ base: './src/content/authors', pattern: '**/*.{md,mdx}' }),
+  schema: editorialProfile,
+});
+
+const editorialPreviews = defineCollection({
+  loader: glob({ base: './src/content/anteprime', pattern: '*.md' }),
+  schema: editorialProfile.omit({ email: true, avatar: true }).extend({
+    avatar: z.string().regex(/^[a-z0-9-]+\.webp$/),
   }),
 });
 
-export const collections = { blog, authors };
+export const collections = { blog, authors, editorialPreviews };

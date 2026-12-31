@@ -7,15 +7,15 @@ const authors = (await getCollection('authors')).sort((a, b) => a.data.name.loca
 ---
 
 <BaseLayout
-  title="Autori"
-  description="Le persone che firmano e curano i contenuti di Fantascienza e dintorni."
+  title="Redazione"
+  description="Chi firma e cura i contenuti di Fantascienza e dintorni."
 >
   <header class="page-header wrap">
     <p class="eyebrow">Le firme</p>
-    <h1>Autori</h1>
+    <h1>Redazione</h1>
     <p>Voci, competenze e prospettive che alimentano la conversazione.</p>
   </header>
-  <section class="wrap directory-list" aria-label="Elenco autori">
+  <section class="wrap directory-list" aria-label="Elenco della redazione">
     {authors.map((author) => <AuthorCard author={author} />)}
   </section>
 </BaseLayout>

@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../utils/urls';
+
+interface Props {
+  author: { data: Pick<CollectionEntry<'authors'>['data'], 'avatar' | 'name'> };
+  avatarSrc?: string;
+  size?: 'small' | 'large';
+}
+
+const { author, avatarSrc, size } = Astro.props;
+const { avatar, name } = author.data;
+const src = avatarSrc ?? (avatar ? withBase(avatar) : undefined);
+const initials = name.trim().split(/\s+/).slice(0, 2)
+  .map((part) => Array.from(part)[0] ?? '')
+  .join('');
+---
+
+<span class:list={['author-avatar', size && `author-avatar-${size}`]} aria-hidden="true">
+  {src ? <img src={src} alt="" decoding="async" /> : initials}
+</span>

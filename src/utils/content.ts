@@ -2,6 +2,20 @@ import type { CollectionEntry } from 'astro:content';
 
 export type BlogEntry = CollectionEntry<'blog'>;
 
+const aiCredit = 'Collaboratore IA';
+
+export function authorEditorialLabel(
+  { data }: { data: Pick<CollectionEntry<'authors'>['data'], 'role' | 'kind'> },
+  fallback: string,
+): string {
+  if (data.kind === 'ai') return data.role ? `${data.role} · ${aiCredit}` : aiCredit;
+  return data.role ?? fallback;
+}
+
+export function authorCredit({ data }: CollectionEntry<'authors'>): string {
+  return data.kind === 'ai' ? `${data.name} (${aiCredit})` : data.name;
+}
+
 export function publishedPosts(posts: BlogEntry[]): BlogEntry[] {
   return posts
     .filter((post) => !post.data.draft)
