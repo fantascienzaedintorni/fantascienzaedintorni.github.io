@@ -118,11 +118,12 @@ const community = readOutput('community/index.html');
 const header = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? '';
 const footer = home.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? '';
 const communityMain = community.match(/<main id="contenuto">[\s\S]*?<\/main>/)?.[0] ?? '';
-const projectButton = header.match(/<a\b([^>]*)>\s*Il progetto\b/)?.[1] ?? '';
-if (!projectButton.includes(`href="${manifestoPath}"`) ||
+const manifestoButton = header.match(/<a\b([^>]*)>\s*Manifesto\b/)?.[1] ?? '';
+const communityButton = communityMain.match(/<\/p>\s*<a\b([^>]*)>\s*Leggi il manifesto\s*<\/a>/)?.[1] ?? '';
+if (!manifestoButton.includes(`href="${manifestoPath}"`) ||
     !footer.includes(`href="${manifestoPath}">Manifesto</a>`) ||
-    !communityMain.includes(`href="${manifestoPath}">Leggi il manifesto</a>`)) {
-  errors.push('Il manifesto deve essere collegato da «Il progetto», dal footer e dalla pagina Community.');
+    !communityButton.includes(`href="${manifestoPath}"`)) {
+  errors.push('Il manifesto deve essere collegato dal pulsante «Manifesto», dal footer e da un link separato nella pagina Community.');
 }
 const obsoleteProjectUrl = /https?:\/\/giordanosognatore\.github\.io\/fantascienzaedintorni(?=[/\s<"?#]|$)|(?:href|src)=["']\/fantascienzaedintorni\//i;
 if (obsoleteProjectUrl.test(sitemaps) || obsoleteProjectUrl.test(rss)) {

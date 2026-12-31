@@ -10,10 +10,12 @@ import { withBase } from '../utils/urls';
   <header class="page-header wrap page-header-wide">
     <p class="eyebrow">Il cuore futuro del progetto</p>
     <h1>La community non è il pubblico.<br /><span>È uno spazio da costruire.</span></h1>
-    <p>
+    <p class="page-intro">
       Fantascienza e dintorni nasce come progetto editoriale indipendente. Accanto al magazine cresceranno occasioni di dialogo curate, inclusive e riconoscibili.
-      <a class="read-link" href={withBase('manifesto/')}>Leggi il manifesto</a>.
     </p>
+    <a class="button button-compact community-manifesto-link" href={withBase('manifesto/')}>
+      Leggi il manifesto
+    </a>
   </header>
 
   <section class="wrap section-block" aria-labelledby="principles-title">
@@ -47,3 +49,9 @@ import { withBase } from '../utils/urls';
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .community-manifesto-link {
+    margin-block-start: 1.25rem;
+  }
+</style>
