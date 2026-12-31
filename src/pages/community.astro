@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/urls';
 ---
 
 <BaseLayout
@@ -11,6 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h1>La community non è il pubblico.<br /><span>È uno spazio da costruire.</span></h1>
     <p>
       Fantascienza e dintorni nasce come progetto editoriale indipendente. Accanto al magazine cresceranno occasioni di dialogo curate, inclusive e riconoscibili.
+      <a class="read-link" href={withBase('manifesto/')}>Leggi il manifesto</a>.
     </p>
   </header>
 

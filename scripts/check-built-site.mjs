@@ -18,6 +18,7 @@ const requiredFiles = [
   'anteprime/riservata/index.html',
   'anteprime/riservata/profilo.json',
   'community/index.html',
+  'manifesto/index.html',
   'risorse/index.html',
   'rss.xml',
   'sitemap-index.xml',
@@ -88,7 +89,45 @@ try {
   errors.push('Il payload riservato non è un JSON valido.');
 }
 
+const manifestoPath = `${basePrefix}/manifesto/`;
+const manifestoUrl = new URL(manifestoPath, siteUrl).href;
+const manifesto = readOutput('manifesto/index.html');
+const manifestoSections = [...manifesto.matchAll(/<h2(?:\s[^>]*)?>([^<]+)<\/h2>/g)].map((match) => match[1]);
+const expectedSections = [
+  'Una cultura aperta',
+  'Indipendenza e gratuità',
+  'Intelligenza umana e artificiale',
+  'Una community da costruire insieme',
+];
+if (!manifesto.includes('Fantascienza e dintorni — Il nostro manifesto</h1>') ||
+    manifestoSections.join('|') !== expectedSections.join('|') ||
+    !manifesto.includes('associazione culturale informale, indipendente e senza fini di lucro')) {
+  errors.push('Manifesto: titolo, sezioni o dicitura approvata non corrispondenti.');
+}
+if (!manifesto.includes(`<link rel="canonical" href="${manifestoUrl}">`) ||
+    !manifesto.includes(`<meta property="og:url" content="${manifestoUrl}">`) ||
+    !manifesto.includes('<meta name="robots" content="index,follow">')) {
+  errors.push('Manifesto: canonical, Open Graph o direttiva di indicizzazione non corretti.');
+}
+if (!sitemaps.includes(`<loc>${manifestoUrl}</loc>`) || rss.includes(manifestoPath)) {
+  errors.push('Il manifesto deve apparire nella sitemap, non nel feed RSS.');
+}
+
 const home = readOutput('index.html');
+const community = readOutput('community/index.html');
+const header = home.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? '';
+const footer = home.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] ?? '';
+const communityMain = community.match(/<main id="contenuto">[\s\S]*?<\/main>/)?.[0] ?? '';
+const projectButton = header.match(/<a\b([^>]*)>\s*Il progetto\b/)?.[1] ?? '';
+if (!projectButton.includes(`href="${manifestoPath}"`) ||
+    !footer.includes(`href="${manifestoPath}">Manifesto</a>`) ||
+    !communityMain.includes(`href="${manifestoPath}">Leggi il manifesto</a>`)) {
+  errors.push('Il manifesto deve essere collegato da «Il progetto», dal footer e dalla pagina Community.');
+}
+const obsoleteProjectUrl = /https?:\/\/giordanosognatore\.github\.io\/fantascienzaedintorni(?=[/\s<"?#]|$)|(?:href|src)=["']\/fantascienzaedintorni\//i;
+if (obsoleteProjectUrl.test(sitemaps) || obsoleteProjectUrl.test(rss)) {
+  errors.push('Sitemap o RSS: riferimento obsoleto al precedente sito del progetto.');
+}
 if (!home.includes(`<link rel="canonical" href="${siteUrl}">`)) {
   errors.push('Homepage: canonical diverso dall’URL pubblico di radice.');
 }
@@ -114,6 +153,9 @@ const canonicalPrefix = `<link rel="canonical" href="${siteUrl}`;
 for (const htmlFile of htmlFiles) {
   const sourcePath = join(outputRoot, htmlFile);
   const html = readFileSync(sourcePath, 'utf8');
+  if (obsoleteProjectUrl.test(html)) {
+    errors.push(`${htmlFile}: riferimento obsoleto al precedente sito del progetto.`);
+  }
   const ids = new Set([...html.matchAll(/\sid=(?:"([^"]+)"|'([^']+)')/g)].map((match) => match[1] ?? match[2]));
 
   if (!/<html lang="it">/.test(html)) {
