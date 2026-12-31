@@ -177,11 +177,13 @@ Ogni pagina usa title, description, canonical e metadata Open Graph. Gli articol
 
 ## Deploy su GitHub Pages
 
-Il workflow `.github/workflows/pages.yml` parte a ogni push su `main` o su avvio manuale:
+Il workflow `.github/workflows/pages.yml` parte per le pull request verso `main`, per i push su `main` o su avvio manuale:
 
 1. installa le dipendenze dal lockfile con Node.js 24 e `npm ci`;
 2. esegue check, build e test del sito generato;
-3. carica `dist/` come artefatto GitHub Pages solo se i controlli riescono;
+3. carica `dist/` come artefatto GitHub Pages solo da `main` e dopo il superamento dei controlli;
 4. pubblica l'artefatto solo da `main`, dopo il completamento del job di build.
+
+Le esecuzioni sulle pull request si fermano ai controlli: non caricano artefatti Pages e non fanno deploy.
 
 In **Settings → Pages**, selezionare **GitHub Actions** come sorgente di pubblicazione. Il job di build ha solo `contents: read`; `pages: write` e `id-token: write` sono riservati al job di deploy.
