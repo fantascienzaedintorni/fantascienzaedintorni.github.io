@@ -379,8 +379,7 @@ select {
 .section-heading h2,
 .community-pulse h2,
 .community-cta h2,
-.resources-intro h2,
-.community-note h2 {
+.resources-intro h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 5vw, 4.5rem);
@@ -419,13 +418,13 @@ select {
 
 .hero-article h2 a,
 .article-card h3 a,
-.author-card h2 a {
+.author-card :is(h2, h3) a {
   text-decoration: none;
 }
 
 .hero-article h2 a:hover,
 .article-card h3 a:hover,
-.author-card h2 a:hover {
+.author-card :is(h2, h3) a:hover {
   color: var(--cyan);
 }
 
@@ -610,8 +609,7 @@ select {
   margin: 0;
 }
 
-.community-pulse,
-.community-note {
+.community-pulse {
   margin-block: clamp(3rem, 8vw, 7rem);
   border-block: 1px solid var(--line);
   background:
@@ -619,8 +617,7 @@ select {
     rgba(255, 255, 255, 0.018);
 }
 
-.community-pulse-grid,
-.community-note-grid {
+.community-pulse-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
   gap: clamp(2rem, 8vw, 8rem);
@@ -628,24 +625,9 @@ select {
   padding-block: clamp(4rem, 9vw, 7rem);
 }
 
-.community-pulse-copy > p,
-.community-note-grid > div > p {
+.community-pulse-copy > p {
   color: var(--muted);
   font-size: 1.05rem;
-}
-
-.community-pulse-copy .pulse-status,
-.prototype-label {
-  display: inline-flex;
-  margin: 0 0 1rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--gold);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .topic-grid {
@@ -739,7 +721,7 @@ select {
   object-fit: cover;
 }
 
-.author-card h2 {
+.author-card :is(h2, h3) {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3.2rem);
@@ -809,7 +791,7 @@ select {
 }
 
 .page-header > p:last-child,
-.page-header > .page-intro {
+.page-header .page-intro {
   max-width: 720px;
   margin: 1.8rem 0 0;
   color: var(--muted);
@@ -1265,6 +1247,7 @@ select {
 }
 
 .footer-grid nav a {
+  min-height: 1.5rem;
   color: var(--muted);
   font-size: 0.78rem;
   text-decoration: none;
@@ -1304,7 +1287,6 @@ select {
   .home-hero,
   .hero-article,
   .community-pulse-grid,
-  .community-note-grid,
   .resources-intro {
     grid-template-columns: 1fr;
   }

@@ -5,14 +5,13 @@ import ArticleCard from '../components/ArticleCard.astro';
 import HeroArticle from '../components/HeroArticle.astro';
 import CommunityCTA from '../components/CommunityCTA.astro';
 import AuthorCard from '../components/AuthorCard.astro';
-import { publishedPosts } from '../utils/content';
+import { getOfficialAuthors, publishedPosts } from '../utils/content';
 import { categoryId, withBase } from '../utils/urls';
 
 const posts = publishedPosts(await getCollection('blog'));
-const authors = await getCollection('authors');
+const authors = await getOfficialAuthors();
 const featured = posts.find((post) => post.data.featured);
 const latest = posts.filter((post) => post.id !== featured?.id).slice(0, 3);
-const primaryAuthor = authors.find((author) => author.data.slug === 'giordano-sognatore') ?? authors[0];
 
 const topicEntrances = [
   {
@@ -57,7 +56,7 @@ const topicEntrances = [
         <a class="button" href={withBase('blog/')}>
           Esplora il magazine <span aria-hidden="true">→</span>
         </a>
-        <a class="button button-secondary" href={withBase('community/')}>Scopri il progetto</a>
+        <a class="button button-secondary" href={withBase('community/')}>Scopri la community</a>
       </div>
     </div>
     <div class="hero-manifesto" aria-label="Manifesto di Fantascienza e dintorni">
@@ -109,15 +108,14 @@ const topicEntrances = [
   <section class="community-pulse">
     <div class="wrap community-pulse-grid">
       <div>
-        <p class="eyebrow">Dietro le quinte</p>
-        <h2>Una community<br />da costruire insieme</h2>
+        <p class="eyebrow">La community</p>
+        <h2>Di cosa parliamo<br />su Telegram?</h2>
       </div>
       <div class="community-pulse-copy">
-        <p class="pulse-status">Spazio in preparazione</p>
         <p>
-          Il progetto crescerà anche attraverso occasioni di confronto tra lettrici, lettori, spettatori e giocatori. I canali ufficiali saranno annunciati soltanto quando saranno pronti e verificati.
+          Da un romanzo appena finito a un finale che continua a far discutere: porta nel gruppo le tue letture, le tue visioni e le tue domande.
         </p>
-        <a class="read-link" href={withBase('community/')}>Scopri la visione della community <span aria-hidden="true">→</span></a>
+        <a class="read-link" href={withBase('community/')}>Conosci la community <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -142,7 +140,7 @@ const topicEntrances = [
     </div>
   </section>
 
-  {primaryAuthor && (
+  {authors.length > 0 && (
     <section class="wrap section-block" aria-labelledby="voices-title">
       <div class="section-heading">
         <div>
@@ -151,7 +149,9 @@ const topicEntrances = [
         </div>
         <a class="section-link" href={withBase('autori/')}>Vai alla redazione <span aria-hidden="true">→</span></a>
       </div>
-      <AuthorCard author={primaryAuthor} />
+      <div class="home-editorial-grid">
+        {authors.map((author) => <AuthorCard author={author} headingLevel={3} />)}
+      </div>
     </section>
   )}
 
@@ -159,3 +159,16 @@ const topicEntrances = [
     <CommunityCTA />
   </section>
 </BaseLayout>
+
+<style>
+  .home-editorial-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 1050px) {
+    .home-editorial-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

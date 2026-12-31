@@ -1,5 +1,5 @@
 ---
-import { withBase } from '../utils/urls';
+import { telegramUrl } from '../../site.config.mjs';
 
 interface Props {
   compact?: boolean;
@@ -10,13 +10,13 @@ const { compact = false } = Astro.props;
 
 <aside class:list={['community-cta', { 'community-cta-compact': compact }]} aria-labelledby={compact ? 'community-cta-title-compact' : 'community-cta-title'}>
   <div>
-    <p class="eyebrow">Uno spazio in costruzione</p>
+    <p class="eyebrow">Il gruppo Telegram ufficiale</p>
     <h2 id={compact ? 'community-cta-title-compact' : 'community-cta-title'}>
       Le idee crescono<br />quando vengono condivise.
     </h2>
-    <p>La community di Fantascienza e dintorni è in preparazione. I suoi canali saranno annunciati qui dopo la verifica.</p>
+    <p>Quale storia ti ha fatto cambiare idea sul futuro? Raccontacelo nel gruppo di Fantascienza e dintorni.</p>
   </div>
-  <a class="button" href={withBase('community/')}>
-    Scopri il progetto <span aria-hidden="true">→</span>
+  <a class="button" href={telegramUrl} rel="noreferrer">
+    Entra nel gruppo Telegram <span aria-hidden="true">↗</span>
   </a>
 </aside>

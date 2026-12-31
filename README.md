@@ -1,6 +1,6 @@
 # Fantascienza e dintorni
 
-Sito statico del magazine indipendente **Fantascienza e dintorni**, dedicato a libri, cinema, serie TV, videogames, approfondimenti e alla futura community del progetto.
+Sito statico del magazine indipendente **Fantascienza e dintorni**, dedicato a libri, cinema, serie TV, videogames, approfondimenti e alla community del progetto. Il collegamento al gruppo Telegram ufficiale è configurato in `site.config.mjs` tramite `telegramHandle`.
 
 Repository canonico: [`fantascienzaedintorni/fantascienzaedintorni.github.io`](https://github.com/fantascienzaedintorni/fantascienzaedintorni.github.io).
 

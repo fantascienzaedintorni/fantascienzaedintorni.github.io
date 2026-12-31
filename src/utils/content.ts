@@ -1,8 +1,12 @@
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type BlogEntry = CollectionEntry<'blog'>;
 
 const aiCredit = 'Collaboratore IA';
+
+export async function getOfficialAuthors(): Promise<CollectionEntry<'authors'>[]> {
+  return (await getCollection('authors')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'it'));
+}
 
 export function authorEditorialLabel(
   { data }: { data: Pick<CollectionEntry<'authors'>['data'], 'role' | 'kind'> },
