@@ -87,6 +87,9 @@ Creare un file in `src/content/authors/`, per esempio `nome-autore.md`:
 name: Nome Autore
 slug: nome-autore
 bio: Breve descrizione verificata dell'autore.
+role: Ruolo editoriale
+kind: human
+avatar: images/autori/nome-autore.webp
 website: https://example.com
 email: autore@example.com
 ---
@@ -94,7 +97,29 @@ email: autore@example.com
 Biografia estesa facoltativa in Markdown.
 ```
 
-`website`, `email` e `avatar` sono facoltativi. Inserire solo recapiti destinati alla pubblicazione: se presente, l'email compare nella pagina autore. Non inventare informazioni biografiche. Lo slug deve essere minuscolo, con parole separate da trattini, e deve coincidere con quello usato negli URL.
+- `role` è facoltativo e indica il ruolo editoriale mostrato nella scheda e nel profilo.
+- `kind` vale `human` per impostazione predefinita. Impostare `kind: ai` per mostrare l'etichetta «Collaboratore IA» nel profilo, nella scheda e nelle firme degli articoli.
+- `avatar` è facoltativo: usare un percorso locale relativo a `public/`, ad esempio `images/autori/nome-autore.webp`. In assenza di un avatar, il sito mostra le iniziali.
+- `website` ed `email` sono facoltativi e pubblici. Non inventare informazioni biografiche.
+- Lo slug deve essere minuscolo, con parole separate da trattini. Mantenerlo invariato per preservare l'URL del profilo.
+- L'archivio del profilo elenca automaticamente gli articoli pubblicati attribuiti all'autore.
+
+## Redazione e revisione dei profili
+
+L'indice pubblico **Redazione** e i profili ufficiali mantengono gli URL `/autori/`. Solo i profili in `src/content/authors/` entrano nell'indice e possono essere associati agli articoli.
+
+### Anteprime
+
+- **Tramite URL diretto:** con autorizzazione esplicita, mettere il profilo in `src/content/anteprime/` e l'avatar WebP in `src/assets/anteprime/`. Impostare `avatar` al nome del file. La pagina sotto `/anteprime/` incorpora l'avatar e resta fuori da navigazione, sitemap e RSS. Le direttive `noindex` e `noimageindex` chiedono ai crawler di non indicizzare la pagina o le sue immagini. Non sono un controllo d'accesso: chiunque conosca o scopra l'URL può vedere, salvare o inoltrare il contenuto. Non bloccare la scansione in `robots.txt`: impedirebbe ai crawler di leggere `noindex`.
+- **Cifrata:** preparare fuori dal repository un JSON UTF-8 con `name`, `role`, `bio` e `paragraphs` (array di stringhe) e un avatar WebP verificato, privo di metadati identificativi. Eseguire `node scripts/create-editorial-preview.mjs <profilo.json> <avatar.webp> <password.txt>`, passando solo percorsi esterni e un file password non esistente in una directory privata. Il generatore salva testo e avatar insieme in un payload AES-256-GCM in `public/anteprime/riservata/profilo.json`, con una nuova chiave casuale a 256 bit e un nonce casuale a 96 bit. La chiave, codificata come password, è scritta soltanto nel file esterno con permessi `0600`. La pagina generica chiede la password e decifra nel browser (HTTPS o localhost), senza inviarla al server. Non aggiungerla all'URL, al repository o ai log; condividerla separatamente tramite un canale privato.
+- Sono previsti un solo payload cifrato per volta e una pagina senza script o risorse di terze parti. Per rigenerarlo, rimuovere o archiviare privatamente il payload precedente e usare un nuovo percorso per la password. Chi possiede sia il payload sia la password può inoltrarli o salvare il contenuto. Rimuovere il payload dal sito non revoca copie già scaricate e non cancella versioni precedenti da cronologia, cache o artefatti.
+
+### Promuovere un'anteprima
+
+1. Ottenere l'approvazione esplicita di testo, ruolo, recapiti pubblici e avatar. Per l'anteprima cifrata usare gli originali approvati conservati fuori dal repository, non mettere in chiaro il payload nel sorgente.
+2. Aggiungere la scheda in `src/content/authors/`, conservando lo slug concordato; copiare l'avatar approvato in `public/images/autori/` e aggiornare `avatar` di conseguenza. Non aggiungere identificativi o recapiti non approvati.
+3. Rimuovere il Markdown e l'avatar dell'anteprima diretta oppure rimuovere il payload cifrato e la sua pagina se non più in uso. Aggiornare le aspettative in `scripts/check-built-site.mjs` per l'indice ufficiale e per i percorsi rimossi. Non pubblicare né importare la password.
+4. Eseguire `npm run check`, `npm run build` e `npm run test:site`. Verificare che il profilo ufficiale sia raggiungibile da **Redazione**, che la vecchia anteprima non sia più nella build e che le altre anteprime restino escluse da navigazione, sitemap e RSS.
 
 ## Aggiungere un articolo
 
@@ -152,11 +177,13 @@ Ogni pagina usa title, description, canonical e metadata Open Graph. Gli articol
 
 ## Deploy su GitHub Pages
 
-Il workflow `.github/workflows/pages.yml` parte a ogni push su `main` o su avvio manuale:
+Il workflow `.github/workflows/pages.yml` parte per le pull request verso `main`, per i push su `main` o su avvio manuale:
 
 1. installa le dipendenze dal lockfile con Node.js 24 e `npm ci`;
 2. esegue check, build e test del sito generato;
-3. carica `dist/` come artefatto GitHub Pages solo se i controlli riescono;
+3. carica `dist/` come artefatto GitHub Pages solo da `main` e dopo il superamento dei controlli;
 4. pubblica l'artefatto solo da `main`, dopo il completamento del job di build.
+
+Le esecuzioni sulle pull request si fermano ai controlli: non caricano artefatti Pages e non fanno deploy.
 
 In **Settings → Pages**, selezionare **GitHub Actions** come sorgente di pubblicazione. Il job di build ha solo `contents: read`; `pages: write` e `id-token: write` sono riservati al job di deploy.

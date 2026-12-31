@@ -12,6 +12,11 @@ const requiredFiles = [
   'blog/index.html',
   'autori/index.html',
   'autori/giordano-sognatore/index.html',
+  'autori/ada-vesper/index.html',
+  'anteprime/cassandra-north/index.html',
+  'anteprime/luna-kubler/index.html',
+  'anteprime/riservata/index.html',
+  'anteprime/riservata/profilo.json',
   'community/index.html',
   'risorse/index.html',
   'rss.xml',
@@ -51,6 +56,36 @@ const sitemaps = globSync('sitemap*.xml', { cwd: outputRoot })
   .join('\n');
 if (sitemaps.includes('prototipo-la-conversazione-continua-qui')) {
   errors.push('La sitemap non deve indicizzare l’articolo dimostrativo.');
+}
+
+const previewPath = `${basePrefix}/anteprime/`;
+if ([rss, sitemaps].some((xml) => xml.includes(previewPath))) {
+  errors.push('Le anteprime devono restare fuori da RSS e sitemap.');
+}
+const directory = readOutput('autori/index.html');
+const profileLinks = new Set([...directory.matchAll(/href="([^"]*\/autori\/[^/"?#]+\/)"/g)].map((match) => match[1]));
+if (!directory.includes('<h1>Redazione</h1>') || profileLinks.size !== 2 ||
+    !['ada-vesper', 'giordano-sognatore'].every((slug) => profileLinks.has(`${basePrefix}/autori/${slug}/`))) {
+  errors.push('La redazione deve elencare esclusivamente Ada Vesper e Giordano Sognatore.');
+}
+
+const lockedPreview = readOutput('anteprime/riservata/index.html');
+const envelopeText = readOutput('anteprime/riservata/profilo.json');
+if (!lockedPreview.includes('type="password"')) {
+  errors.push('Manca il campo password nell’anteprima riservata.');
+}
+if (!lockedPreview.includes('http-equiv="Content-Security-Policy"') ||
+    /<script\b(?![^>]*\bsrc=)[^>]*>/i.test(lockedPreview)) {
+  errors.push('L’anteprima riservata deve usare una CSP e solo script locali esterni.');
+}
+try {
+  const envelope = JSON.parse(envelopeText);
+  if (Object.keys(envelope).sort().join(',') !== 'ciphertext,iv,version' || envelope.version !== 1 ||
+      !/^[A-Za-z0-9_-]{16}$/.test(envelope.iv) || !/^[A-Za-z0-9_-]+$/.test(envelope.ciphertext)) {
+    errors.push('Formato del payload riservato non valido.');
+  }
+} catch {
+  errors.push('Il payload riservato non è un JSON valido.');
 }
 
 const home = readOutput('index.html');
@@ -93,18 +128,30 @@ for (const htmlFile of htmlFiles) {
   if (!/<meta name="description" content="[^"]+">/.test(html)) {
     errors.push(`${htmlFile}: meta description mancante o vuota.`);
   }
-  if (!html.includes(canonicalPrefix)) {
-    errors.push(`${htmlFile}: canonical non coerente con l’URL pubblico.`);
-  }
-  if (!html.includes(`<meta property="og:site_name" content="${siteName}">`)) {
-    errors.push(`${htmlFile}: identità Open Graph non coerente.`);
-  }
-  if (!html.includes(`<meta property="og:url" content="${siteUrl}`)) {
-    errors.push(`${htmlFile}: URL Open Graph non coerente.`);
+  const isPreview = htmlFile.startsWith('anteprime/');
+  if (isPreview) {
+    if (!html.includes('<meta name="robots" content="noindex,nofollow,noimageindex,nosnippet">') ||
+        !html.includes('<meta name="referrer" content="no-referrer">') ||
+        /rel="canonical"|property="og:|class="primary-nav"|type="application\/rss\+xml"/.test(html)) {
+      errors.push(`${htmlFile}: direttive o metadati di anteprima non corretti.`);
+    }
+  } else {
+    if (!html.includes(canonicalPrefix)) {
+      errors.push(`${htmlFile}: canonical non coerente con l’URL pubblico.`);
+    }
+    if (!html.includes(`<meta property="og:site_name" content="${siteName}">`)) {
+      errors.push(`${htmlFile}: identità Open Graph non coerente.`);
+    }
+    if (!html.includes(`<meta property="og:url" content="${siteUrl}`)) {
+      errors.push(`${htmlFile}: URL Open Graph non coerente.`);
+    }
   }
 
   for (const match of html.matchAll(referencePattern)) {
     const reference = match[1] ?? match[2];
+    if (!isPreview && reference.includes(previewPath)) {
+      errors.push(`${htmlFile}: riferimento pubblico a un’anteprima.`);
+    }
     if (
       reference.startsWith('http://') ||
       reference.startsWith('https://') ||

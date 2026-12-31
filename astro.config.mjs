@@ -7,5 +7,9 @@ export default defineConfig({
   base: basePath,
   output: 'static',
   server: { host: false },
-  integrations: [sitemap()],
+  // Keep the preview's browser script compatible with its self-only CSP.
+  vite: { build: { assetsInlineLimit: (file) => file.endsWith('.js') ? false : undefined } },
+  integrations: [sitemap({
+    filter: (url) => !new URL(url).pathname.startsWith(`${basePath.replace(/\/$/, '')}/anteprime/`),
+  })],
 });

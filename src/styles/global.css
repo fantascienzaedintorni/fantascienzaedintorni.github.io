@@ -277,6 +277,7 @@ select {
 .page-header h1,
 .article-header h1,
 .author-profile h1,
+.author-profile .preview-name,
 .not-found h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -704,7 +705,7 @@ select {
 
 .author-card {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(1.5rem, 5vw, 4rem);
   align-items: center;
   padding: clamp(1.7rem, 5vw, 3.5rem);
@@ -714,10 +715,12 @@ select {
 }
 
 .author-avatar {
+  position: relative;
   display: grid;
   width: clamp(5rem, 12vw, 8rem);
   aspect-ratio: 1;
   place-items: center;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   background:
@@ -726,6 +729,14 @@ select {
   color: var(--cyan);
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.author-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .author-card h2 {
@@ -1048,9 +1059,31 @@ select {
   font-size: clamp(2.5rem, 6vw, 4rem);
 }
 
-.author-profile h1 {
+.author-profile h1,
+.author-profile .preview-name {
   font-size: clamp(3.5rem, 8vw, 7rem);
   line-height: 0.95;
+}
+
+.preview-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin-top: 1.5rem;
+}
+
+.preview-form input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.preview-form .button {
+  justify-self: start;
 }
 
 .author-bio {
@@ -1316,6 +1349,11 @@ select {
 
   .header-inner {
     gap: 0.8rem;
+  }
+
+  .primary-nav {
+    margin-inline: -0.625rem;
+    padding-inline: 0.625rem;
   }
 
   .brand-mark {
