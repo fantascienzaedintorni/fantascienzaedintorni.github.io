@@ -1,0 +1,81 @@
+# AGENTS.md — Regole operative del repository Fantascienza e dintorni
+
+Queste regole si applicano a qualunque agente, assistente o automazione che operi sul repository canonico `fantascienzaedintorni/fantascienzaedintorni.github.io`. Il sito è pubblicato alla radice di <https://fantascienzaedintorni.github.io/>.
+
+## 1. Identità pubblica
+
+L'identità pubblica e tecnica da usare per questo progetto è:
+
+- nome/autore: **Giordano Sognatore**
+- organizzazione GitHub del progetto: `fantascienzaedintorni`
+- email pubblica dell'autore: `giordano.sognatore@gmail.com`
+
+Non inserire il nome reale del proprietario in file, metadata, commit, documentazione, esempi o output di build.
+
+Quando si producono documenti o altri artefatti che supportano metadata autore/creator, usare **Giordano Sognatore** salvo istruzione diversa.
+
+## 2. Uso dei connettori GitHub e delle API
+
+È consentito usare il connettore GitHub e le API per leggere e modificare file testuali, creare commit e creare o aggiornare branch nell'ambito delle attività richieste dal proprietario.
+
+Questo canale costituisce un'alternativa autorizzata al Git nativo, anche quando il terminale non dispone di autenticazione per il push. Il suo utilizzo non costituisce un aggiramento del workflow Git.
+
+Restano applicabili le regole sull'identità pubblica, i controlli previsti e i vincoli relativi a `main` e alla riscrittura della cronologia.
+
+È vietato usare connettori, gateway o API per trasferire, caricare, aggiornare o sostituire file binari.
+
+Il divieto comprende, a titolo esemplificativo:
+
+- `.docx`, `.pdf`, `.epub`;
+- immagini (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.svg` quando trattato come asset binario);
+- archivi (`.zip`, `.tar`, `.tgz`, `.gz`);
+- font, audio, video e altri artefatti non testuali.
+
+Non aggirare il divieto codificando file binari in Base64 o in altri contenitori testuali per inviarli attraverso connettori, gateway o API.
+
+## 3. Operazioni Git native consentite
+
+Quando l'agente opera in un ambiente locale reale, per esempio tramite Pi, Herdr o Codex, e dispone di accesso Git nativo via SSH o HTTPS, sono consentiti:
+
+- `git fetch` e `git pull`;
+- creazione e aggiornamento di branch di lavoro;
+- commit;
+- push di branch di lavoro;
+- normale trasferimento di file binari tramite Git.
+
+Il merge su `main`, il force-push su `main` e qualunque altra riscrittura della cronologia già pubblicata restano vietati salvo autorizzazione esplicita del proprietario.
+
+Questi vincoli si applicano anche alle operazioni equivalenti eseguite tramite connettore GitHub o API.
+
+## 4. Git bundle
+
+Il Git bundle è:
+
+- il metodo di fallback quando né Git nativo né il connettore GitHub consentono di completare l'operazione richiesta nel rispetto di queste regole;
+- il metodo di handoff quando è richiesto esplicitamente;
+- facoltativo quando l'operazione può essere completata tramite Git nativo o connettore GitHub.
+
+Quando si usa un bundle:
+
+1. creare commit validi e coerenti su un branch dedicato;
+2. esporre preferibilmente una ref descrittiva, per esempio `handoff/<task>`;
+3. verificare il bundle con `git bundle verify`;
+4. calcolare il checksum SHA-256;
+5. fornire istruzioni con base attesa, ref, SHA finale, checksum, comandi di importazione e controlli consigliati.
+
+## 5. Controlli prima della consegna
+
+Prima di consegnare o pubblicare un branch:
+
+- eseguire i test e le build previsti dal mandato;
+- eseguire `git diff --check` quando applicabile;
+- verificare `git status --short`;
+- assicurarsi che non siano inclusi segreti, token, credenziali, `.env` o file temporanei;
+- verificare che i file binari siano file reali Git e non rappresentazioni Base64 o testuali;
+- verificare metadata autore/creator degli artefatti quando rilevanti.
+
+## 6. Precedenza
+
+Queste regole hanno precedenza sulle abitudini operative generiche degli agenti.
+
+Un mandato specifico può aggiungere vincoli ulteriori, ma non può autorizzare il trasferimento di file binari tramite connettori, gateway o API salvo esplicito override scritto del proprietario.

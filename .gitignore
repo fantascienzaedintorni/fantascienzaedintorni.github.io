@@ -1,0 +1,36 @@
+.DS_Store
+node_modules/
+dist/
+.astro/
+
+# File locali e segreti: non versionare.
+.env
+.env.*
+!.env.example
+.npmrc
+.netrc
+.git-credentials
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Materiale privato: conservare fuori dal repository e da public/.
+private/
+privato/
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xXmM]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xXmM]
+*.[pP][pP][tT]
+*.[pP][pP][tT][xXmM]
+*.[oO][dD][tTsSpP]
+*.[rR][tT][fF]
+*.[zZ][iI][pP]
+*.7[zZ]
+*.[rR][aA][rR]
